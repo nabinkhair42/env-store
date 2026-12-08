@@ -11,6 +11,9 @@ export const { handlers, signIn, auth } = NextAuth({
     GitHub({
       clientId: env.AUTH_GITHUB_ID,
       clientSecret: env.AUTH_GITHUB_SECRET,
+      // Users whose GitHub account link went missing would otherwise hit OAuthAccountNotLinked
+      // forever. GitHub is the only sign-in method and its primary email must be verified.
+      allowDangerousEmailAccountLinking: true,
     }),
   ],
   pages: {
@@ -27,8 +30,9 @@ export const { handlers, signIn, auth } = NextAuth({
         const db = client.db(env.DATABASE_NAME);
 
         // Look up the user's GitHub username via the linked account
+        // The MongoDB adapter stores accounts.userId as an ObjectId, not a string.
         const account = await db.collection('accounts').findOne({
-          userId: user.id,
+          userId: new ObjectId(user.id),
           provider: 'github',
         });
 
