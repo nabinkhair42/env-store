@@ -14,6 +14,9 @@ export const { handlers, signIn, auth } = NextAuth({
       // Users whose GitHub account link went missing would otherwise hit OAuthAccountNotLinked
       // forever. GitHub is the only sign-in method and its primary email must be verified.
       allowDangerousEmailAccountLinking: true,
+      // GitHub now sends `iss` on the OAuth callback (RFC 9207). Without this, Auth.js compares it
+      // to its "https://authjs.dev" placeholder and every sign-in fails with "unexpected iss".
+      issuer: 'https://github.com/login/oauth',
     }),
   ],
   pages: {
